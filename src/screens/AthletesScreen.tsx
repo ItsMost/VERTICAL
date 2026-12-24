@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Search, UserPlus, Users, BookOpen, Star, ChevronLeft } from 'lucide-react';
+import { Search, UserPlus, Users, BookOpen, Star, ChevronLeft, SlidersHorizontal, Ellipsis } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { TEST_TYPES, normalizeTestType } from '../lib/testTypes';
 import { ageOf, levelOf, type Level } from '../lib/athleteStats';
-import { Segmented, fmt, shortDate, DASH } from '../ui';
+import { fmt, shortDate, DASH } from '../ui';
+import Menu from '../ui/Menu';
 import { ScreenEmpty } from '../components/ScreenStates';
 import { Avatar, AthleteFormSheet, CoachesSheet, StandardsSheet } from './athletes/AthleteSheets';
 import type { Player } from '../types/athletics';
@@ -16,10 +17,10 @@ function Score({ label, value, digits, level }: { label: string; value: number |
   return (
     <div className="min-w-0">
       <p className="text-[11px] text-faint truncate">{label}</p>
-      <p className="flex items-center gap-1.5 font-mono tabular-nums font-semibold" dir="ltr">
+      <p className="flex"><span className="inline-flex items-center gap-1.5 font-mono tabular-nums text-lg font-semibold" dir="ltr">
         {level && <span className={`w-1.5 h-1.5 rounded-full ${dot[level]}`} aria-hidden />}
         {fmt(value, digits)}
-      </p>
+      </span></p>
     </div>
   );
 }
@@ -64,6 +65,7 @@ export default function AthletesScreen({ onOpen }: { onOpen: (p: Player) => void
     return list;
   }, [rows, q, coachId, gender, sort, favoritePlayerIds]);
 
+  const filtered = gender !== 'all' || sort !== 'name';
   const coachName = (id?: string | null) => coaches.find(c => c.id === id)?.full_name;
 
   return (
@@ -73,12 +75,34 @@ export default function AthletesScreen({ onOpen }: { onOpen: (p: Player) => void
           <h1 className="text-2xl font-bold">{t.s.athletesTitle}</h1>
           <p className="text-sm text-muted"><span className="font-mono">{players.length}</span> {t.s.athletesCount}</p>
         </div>
-        <button type="button" onClick={() => setSheet('add')} className="btn-primary"><UserPlus size={18} />{t.s.addAthlete}</button>
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={() => setSheet('add')} className="btn-primary"><UserPlus size={18} />{t.s.addAthlete}</button>
+          <Menu
+            label={t.s.options}
+            trigger={<Ellipsis size={20} />}
+            triggerClassName="btn-ghost !p-0 w-11"
+            sections={[{ items: [
+              { key: 'coaches', label: t.s.manageCoaches, icon: <Users size={18} />, onSelect: () => setSheet('coaches') },
+              { key: 'guide', label: t.s.standardsGuide, icon: <BookOpen size={18} />, onSelect: () => setSheet('guide') },
+            ] }]}
+          />
+        </div>
       </header>
 
-      <div className="relative">
-        <Search size={18} className="absolute inset-y-0 start-3 my-auto text-faint pointer-events-none" />
-        <input value={q} onChange={e => setQ(e.target.value)} placeholder={t.s.search} className="field ps-10" type="search" />
+      <div className="flex gap-2">
+        <div className="relative flex-1">
+          <Search size={18} className="absolute inset-y-0 start-3.5 my-auto text-faint pointer-events-none" />
+          <input value={q} onChange={e => setQ(e.target.value)} placeholder={t.s.search} aria-label={t.s.search} className="field ps-10 !rounded-full" type="search" />
+        </div>
+        <Menu
+          label={t.s.filterAndSort}
+          trigger={<><SlidersHorizontal size={18} />{filtered && <span className="absolute top-0 end-0 w-2.5 h-2.5 rounded-full bg-accent" aria-hidden />}</>}
+          triggerClassName="btn-ghost relative !p-0 w-11"
+          sections={[
+            { title: t.s.sortBy, items: ([['name', t.s.sortName], ['cmj', t.s.sortCmj], ['recent', t.s.sortRecent]] as const).map(([k, label]) => ({ key: k, label, selected: sort === k, onSelect: () => setSort(k) })) },
+            { title: t.s.gender, items: ([['all', t.s.all], ['male', t.s.men], ['female', t.s.women]] as const).map(([k, label]) => ({ key: k, label, selected: gender === k, onSelect: () => setGender(k) })) },
+          ]}
+        />
       </div>
 
       <div className="flex gap-2 overflow-x-auto no-scrollbar -mx-4 px-4">
@@ -88,21 +112,11 @@ export default function AthletesScreen({ onOpen }: { onOpen: (p: Player) => void
             type="button"
             onClick={() => setCoachId(c.id)}
             aria-pressed={coachId === c.id}
-            className={`shrink-0 rounded-full border px-4 min-h-[40px] text-sm font-semibold ${coachId === c.id ? 'bg-accent-soft border-accent/40 text-accent' : 'border-border text-muted'}`}
+            className={`shrink-0 rounded-full border px-4 min-h-[40px] text-sm font-semibold ${coachId === c.id ? 'bg-accent-soft border-accent/40 text-accent' : 'border-[var(--glass-edge)] text-muted'}`}
           >
             {c.name}
           </button>
         ))}
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-        <Segmented size="sm" label={t.s.gender} value={gender} onChange={setGender} options={[{ value: 'all', label: t.s.all }, { value: 'male', label: t.s.men }, { value: 'female', label: t.s.women }]} />
-        <Segmented size="sm" label={t.s.sortBy} value={sort} onChange={setSort} options={[{ value: 'name', label: t.s.sortName }, { value: 'cmj', label: t.s.sortCmj }, { value: 'recent', label: t.s.sortRecent }]} />
-      </div>
-
-      <div className="flex gap-2">
-        <button type="button" onClick={() => setSheet('coaches')} className="btn-ghost flex-1"><Users size={16} />{t.s.manageCoaches}</button>
-        <button type="button" onClick={() => setSheet('guide')} className="btn-ghost flex-1"><BookOpen size={16} />{t.s.standardsGuide}</button>
       </div>
 
       {players.length === 0 ? (
@@ -114,7 +128,7 @@ export default function AthletesScreen({ onOpen }: { onOpen: (p: Player) => void
           {shown.map(({ player: p, cmj, approach, rsi, last, age }) => {
             const fav = favoritePlayerIds.includes(p.id);
             return (
-              <li key={p.id} className="relative rounded-[var(--radius-card)] bg-surface border border-border hover:border-accent/40 transition-colors">
+              <li key={p.id} className="relative panel hover:border-accent/40 transition-colors">
                 <button type="button" onClick={() => onOpen(p)} className="w-full text-start p-4 pe-14 block">
                   <span className="flex items-center gap-3">
                     <Avatar name={p.full_name} size={42} />

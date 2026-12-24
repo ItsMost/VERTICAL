@@ -43,7 +43,7 @@ export function Toaster({ closeLabel = 'Close' }: { closeLabel?: string }) {
       {list.map(t => {
         const Icon = ICON[t.kind];
         return (
-          <div key={t.id} className={`toast toast-${t.kind}`} role={t.kind === 'error' ? 'alert' : undefined}>
+          <div key={t.id} className={`glass toast toast-${t.kind}`} role={t.kind === 'error' ? 'alert' : undefined}>
             <Icon size={18} className="shrink-0" aria-hidden />
             <p className="flex-1 text-sm leading-snug">{t.message}</p>
             <button className="toast-close" onClick={() => dismiss(t.id)} aria-label={closeLabel}>

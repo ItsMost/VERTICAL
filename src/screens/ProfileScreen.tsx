@@ -323,7 +323,7 @@ export default function ProfileScreen({ onNewTest, onRecordFv }: { onNewTest: ()
       </Card>
 
       {/* ------------------------------------------------ more details */}
-      <section className="rounded-[var(--radius-card)] bg-surface border border-border">
+      <section className="panel">
         <button type="button" onClick={() => setMoreOpen(o => !o)} aria-expanded={moreOpen} className="w-full flex items-center justify-between gap-3 px-5 min-h-[56px] font-semibold">
           {moreOpen ? t.s.less : t.s.more}
           <ChevronDown size={18} className={`transition-transform ${moreOpen ? 'rotate-180' : ''}`} />

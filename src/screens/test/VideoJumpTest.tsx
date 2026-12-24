@@ -1960,7 +1960,7 @@ export default function VideoJumpTest({ testType }: { testType: string }) {
       )}
 
       {/* ---------------- advanced drawer ---------------- */}
-      <details className="group rounded-[var(--radius-card)] bg-surface border border-border">
+      <details className="group panel">
         <summary className="list-none cursor-pointer flex items-center justify-between gap-3 px-5 min-h-[56px] font-semibold">
           {s.advanced}
           <ChevronDown size={18} className="transition-transform group-open:rotate-180" />

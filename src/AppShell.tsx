@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Users, ScanLine, Trophy, UserRound, ChevronDown, RefreshCw } from 'lucide-react';
 import { useData } from './context/DataContext';
+import { useCompactOnScroll, useSlidingThumb } from './ui/motion';
 import AppLogo from './AppLogo';
 import AthletesScreen from './screens/AthletesScreen';
 import { AthletePicker, Avatar } from './screens/athletes/AthleteSheets';
@@ -36,6 +37,9 @@ export default function AppShell() {
   const openAthlete = (p: Player) => { setSelectedPlayerId(p.id); setTab('profile'); };
   const go = (next: Tab) => { if (next === 'profile' && !activePlayer) { setPicker(true); return; } setTab(next); };
 
+  const compact = useCompactOnScroll();
+  const { ref: tabsRef, style: thumbStyle } = useSlidingThumb<HTMLDivElement>(tab);
+
   const tabs: { id: Tab; label: string; icon: typeof Users }[] = [
     { id: 'athletes', label: t.s.navAthletes, icon: Users },
     { id: 'test', label: t.s.navTest, icon: ScanLine },
@@ -60,16 +64,16 @@ export default function AppShell() {
   );
 
   return (
-    <div className="min-h-svh bg-bg text-text lg:flex">
+    <div className="min-h-svh text-text lg:flex">
       {/* desktop rail */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-60 lg:shrink-0 lg:sticky lg:top-0 lg:h-svh border-e border-border p-4 gap-1 print:hidden">
+      <aside className="hidden lg:flex lg:flex-col lg:w-60 lg:shrink-0 lg:sticky lg:top-4 lg:h-[calc(100svh-2rem)] lg:my-4 lg:ms-4 glass rounded-[2rem] p-4 gap-1 print:hidden">
         <div className="flex items-center gap-2.5 px-2 pb-4">
           <AppLogo size={34} />
           <span className="font-bold tracking-wide">{t.s.appName}</span>
         </div>
         {tabs.map(({ id, label, icon: Icon }) => (
           <button key={id} type="button" onClick={() => go(id)} aria-current={tab === id ? 'page' : undefined}
-            className={`flex items-center gap-3 rounded-[var(--radius-control)] px-3 min-h-[48px] font-semibold ${tab === id ? 'bg-accent-soft text-accent' : 'text-muted hover:text-text hover:bg-surface'}`}>
+            className={`flex items-center gap-3 rounded-full px-4 min-h-[48px] font-semibold transition-colors ${tab === id ? 'bg-text/12 text-accent-hover' : 'text-muted hover:text-text hover:bg-text/5'}`}>
             <Icon size={20} />{label}
           </button>
         ))}
@@ -77,41 +81,39 @@ export default function AppShell() {
 
       <div className="flex-1 min-w-0">
         {/* top bar */}
-        <header className="sticky top-0 z-[100] bg-bg/90 backdrop-blur-md border-b border-border print:hidden">
-          <div className="max-w-5xl mx-auto flex items-center gap-2 px-4 h-16">
-            <span className="lg:hidden"><AppLogo size={30} /></span>
-            <button type="button" onClick={() => setPicker(true)} className="flex-1 min-w-0 flex items-center gap-2.5 rounded-full bg-surface border border-border ps-1.5 pe-3 min-h-[44px] text-start">
-              {activePlayer ? <Avatar name={activePlayer.full_name} size={32} active /> : <Avatar name="?" size={32} />}
+        <header className="sticky top-0 z-[100] pt-[env(safe-area-inset-top)] pointer-events-none print:hidden">
+          <div className="max-w-5xl mx-auto flex items-center gap-2 px-4 pt-3 pb-1 *:pointer-events-auto">
+            <button type="button" onClick={() => setPicker(true)} className="glass flex-1 lg:flex-none lg:w-80 min-w-0 flex items-center gap-2.5 rounded-full ps-1.5 pe-4 h-12 text-start">
+              {activePlayer ? <Avatar name={activePlayer.full_name} size={34} active /> : <Avatar name="?" size={34} />}
               <span className="flex-1 min-w-0 truncate text-sm font-semibold">{activePlayer?.full_name ?? t.s.chooseAthlete}</span>
               <ChevronDown size={16} className="text-faint shrink-0" />
             </button>
             {isSyncing && <RefreshCw size={16} className="text-faint animate-spin shrink-0" aria-hidden />}
-            <div className="flex rounded-full bg-surface border border-border p-1 shrink-0" role="group" aria-label="Language">
-              {(['ar', 'en'] as const).map(l => (
-                <button key={l} type="button" onClick={() => setLanguage(l)} aria-pressed={language === l}
-                  className={`rounded-full px-3 min-h-[44px] text-xs font-bold ${language === l ? 'bg-accent text-accent-ink' : 'text-muted'}`}>
-                  {l === 'ar' ? 'عربي' : 'EN'}
-                </button>
-              ))}
-            </div>
+            <button type="button" onClick={() => setLanguage(language === 'ar' ? 'en' : 'ar')} lang={language === 'ar' ? 'en' : 'ar'}
+              aria-label={language === 'ar' ? undefined : 'عربي'} className="glass shrink-0 lg:ms-auto rounded-full size-12 text-sm font-bold">
+              {language === 'ar' ? 'EN' : 'ع'}
+            </button>
           </div>
         </header>
 
-        <main className="max-w-5xl mx-auto px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+96px)] lg:pb-10">
+        <main className="max-w-5xl mx-auto px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+112px)] lg:pb-10">
           <Suspense fallback={<ScreenLoading />}>
             <div key={tab} className="animate-fade-in">{content}</div>
           </Suspense>
         </main>
       </div>
 
-      {/* phone bottom nav */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-[100] bg-surface/95 backdrop-blur-md border-t border-border pb-[env(safe-area-inset-bottom)] print:hidden" aria-label="Main">
-        <div className="grid grid-cols-4 max-w-lg mx-auto">
+      <div className="edge-fade edge-fade-top print:hidden" aria-hidden />
+      <div className="edge-fade edge-fade-bottom lg:hidden print:hidden" aria-hidden />
+
+      {/* phone: floating tab bar, shrinks while scrolling down */}
+      <nav className="lg:hidden glass tabbar print:hidden" data-compact={compact} aria-label="Main">
+        <div ref={tabsRef} className="tabbar-track">
+          <span className="tabbar-thumb" style={thumbStyle} aria-hidden />
           {tabs.map(({ id, label, icon: Icon }) => (
-            <button key={id} type="button" onClick={() => go(id)} aria-current={tab === id ? 'page' : undefined}
-              className={`flex flex-col items-center justify-center gap-1 min-h-[64px] text-[11px] font-semibold ${tab === id ? 'text-accent' : 'text-faint'}`}>
-              <span className={`flex items-center justify-center w-12 h-7 rounded-full ${tab === id ? 'bg-accent-soft' : ''}`}><Icon size={20} /></span>
-              {label}
+            <button key={id} type="button" onClick={() => go(id)} aria-current={tab === id ? 'page' : undefined} data-on={tab === id} className="tabbar-item">
+              <Icon size={23} strokeWidth={tab === id ? 2.4 : 2} aria-hidden />
+              <span className="tabbar-label">{label}</span>
             </button>
           ))}
         </div>

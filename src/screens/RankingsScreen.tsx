@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Trophy } from 'lucide-react';
+import { Trophy, ChevronDown } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { normalizeTestType, TEST_TYPES } from '../lib/testTypes';
 import { ageOf, levelOf } from '../lib/athleteStats';
-import { Segmented, LevelPill, SelectField } from '../ui';
+import { Segmented, LevelPill } from '../ui';
+import Menu from '../ui/Menu';
 import { ScreenEmpty } from '../components/ScreenStates';
 import { Avatar } from './athletes/AthleteSheets';
 import type { Player } from '../types/athletics';
@@ -34,6 +35,7 @@ export default function RankingsScreen({ onOpen }: { onOpen: (p: Player) => void
       .sort((a, b) => b.v - a.v);
   }, [players, allMeasurements, metric, gender, coachId]);
 
+  const coachLabel = coaches.find(c => c.id === coachId)?.full_name ?? t.s.allCoaches;
   const unit = metric === 'rsi' ? '' : 'cm';
   const digits = metric === 'rsi' ? 2 : 1;
   const medal = ['text-accent', 'text-muted', 'text-warning'];
@@ -50,16 +52,18 @@ export default function RankingsScreen({ onOpen }: { onOpen: (p: Player) => void
       ]} />
       <div className="grid grid-cols-2 gap-2">
         <Segmented size="sm" value={gender} onChange={setGender} options={[{ value: 'all', label: t.s.all }, { value: 'male', label: t.s.men }, { value: 'female', label: t.s.women }]} />
-        <SelectField label={<span className="sr-only">{t.s.coach}</span>} value={coachId} onChange={e => setCoachId(e.target.value)}>
-          <option value="all">{t.s.allCoaches}</option>
-          {coaches.map(c => <option key={c.id} value={c.id}>{c.full_name}</option>)}
-        </SelectField>
+        <Menu
+          label={`${t.s.coach}: ${coachLabel}`}
+          trigger={<><span className="truncate">{coachLabel}</span><ChevronDown size={16} className="shrink-0 text-muted" /></>}
+          triggerClassName="btn-ghost w-full h-full !justify-between !px-4"
+          sections={[{ items: [{ id: 'all', full_name: t.s.allCoaches }, ...coaches].map(c => ({ key: c.id, label: c.full_name, selected: coachId === c.id, onSelect: () => setCoachId(c.id) })) }]}
+        />
       </div>
 
       {ranked.length === 0 ? (
         <ScreenEmpty title={t.s.noRanking} />
       ) : (
-        <ol className="rounded-[var(--radius-card)] bg-surface border border-border divide-y divide-border overflow-hidden">
+        <ol className="panel divide-y divide-border overflow-hidden">
           {ranked.map(({ p, v }, i) => (
             <li key={p.id}>
               <button type="button" onClick={() => onOpen(p)} className={`w-full flex items-center gap-3 px-4 min-h-[64px] text-start hover:bg-surface-2 ${i === 0 ? 'bg-accent-soft' : ''}`}>

@@ -24,7 +24,7 @@ export default function TestScreen({ method, setMethod, onPickAthlete }: { metho
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t.s.testTitle}</h1>
 
-      <button type="button" onClick={onPickAthlete} className="w-full flex items-center gap-3 rounded-[var(--radius-card)] bg-surface border border-border p-3 text-start hover:border-accent/40">
+      <button type="button" onClick={onPickAthlete} className="w-full flex items-center gap-3 panel p-3 text-start hover:border-accent/40">
         {activePlayer ? <Avatar name={activePlayer.full_name} size={40} active /> : <Avatar name="?" size={40} />}
         <span className="flex-1 min-w-0">
           <span className="block text-xs text-muted">{t.s.testFor}</span>
@@ -49,7 +49,7 @@ export default function TestScreen({ method, setMethod, onPickAthlete }: { metho
                     role="radio"
                     aria-checked={videoType === v}
                     onClick={() => setVideoType(v)}
-                    className={`shrink-0 rounded-full border px-4 min-h-[44px] text-sm font-semibold ${videoType === v ? 'bg-accent text-accent-ink border-accent' : 'border-border text-muted'}`}
+                    className={`shrink-0 rounded-full border px-4 min-h-[44px] text-sm font-semibold ${videoType === v ? 'bg-accent-soft border-accent/40 text-accent' : 'border-[var(--glass-edge)] text-muted'}`}
                   >
                     {t.testTypes[v]}
                   </button>

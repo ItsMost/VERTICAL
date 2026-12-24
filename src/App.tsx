@@ -7,7 +7,7 @@ export default function App() {
   return (
     <AuthGate>
     <DataProvider>
-      <div className="relative min-h-svh bg-bg text-text">
+      <div className="relative min-h-svh text-text">
         <AppShell />
         <LocalizedToaster />
       </div>
